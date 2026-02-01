@@ -13,6 +13,12 @@ if ! [[ "$SERVERMESSAGINGPORT" =~ $NUMCHECK ]]; then
     printf "Invalid messaging port given: %s\\n" "$SERVERMESSAGINGPORT"
     SERVERMESSAGINGPORT="8888"
 fi
+
+if ! [[ "$SERVEREXTERNALMESSAGINGPORT" =~ $NUMCHECK ]]; then
+    printf "Invalid external messaging port given: %s\\n" "$SERVEREXTERNALMESSAGINGPORT"
+    SERVEREXTERNALMESSAGINGPORT="8888"
+fi
+
 printf "Setting messaging port to %s\\n" "$SERVERMESSAGINGPORT"
 
 # Engine.ini settings.
@@ -157,7 +163,7 @@ fi
 cd /config/gamefiles || exit 1
 
 chmod +x FactoryServer.sh || true
-./FactoryServer.sh -Port="$SERVERGAMEPORT" -ReliablePort="$SERVERMESSAGINGPORT" -ExternalReliablePort="$SERVERMESSAGINGPORT" "${ini_args[@]}" "$@" &
+./FactoryServer.sh -Port="$SERVERGAMEPORT" -ReliablePort="$SERVERMESSAGINGPORT" -ExternalReliablePort="$SERVEREXTERNALMESSAGINGPORT" "${ini_args[@]}" "$@" &
 
 sleep 2
 satisfactory_pid=$(ps --ppid ${!} o pid=)
