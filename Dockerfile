@@ -18,6 +18,7 @@ ENV AUTOSAVENUM="5" \
     PUID="1000" \
     SERVERGAMEPORT="7777" \
     SERVERMESSAGINGPORT="8888" \
+    SERVEREXTERNALMESSAGINGPORT="8888" \
     SERVERSTREAMING="true" \
     SKIPUPDATE="false" \
     STEAMAPPID="1690800" \
@@ -46,6 +47,13 @@ COPY init.sh /
 COPY --chown=steam:steam healthcheck.sh run.sh /home/steam/
 
 RUN chmod +x /init.sh /home/steam/healthcheck.sh /home/steam/run.sh
+
+# Ensure shell scripts have UNIX line endings so shebangs work inside the container
+RUN set -x \
+ && apt-get update \
+ && apt-get install -y dos2unix --no-install-recommends \
+ && dos2unix /init.sh /home/steam/run.sh /home/steam/healthcheck.sh || true \
+ && rm -rf /var/lib/apt/lists/*
 
 HEALTHCHECK --timeout=30s --start-period=300s CMD bash /home/steam/healthcheck.sh
 

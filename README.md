@@ -52,8 +52,19 @@ docker run \
 --memory 8G \
 --publish 7777:7777/tcp \
 --publish 7777:7777/udp \
---publish 8888:8888/tcp \
+--publish ${SERVEREXTERNALMESSAGINGPORT:-8888}:${SERVEREXTERNALMESSAGINGPORT:-8888}/tcp \
 wolveix/satisfactory-server:latest
+```
+
+To change the external messaging port when using `docker run`, set `SERVEREXTERNALMESSAGINGPORT` and map the host port accordingly. Example:
+
+```bash
+SERVEREXTERNALMESSAGINGPORT=9999 docker run \
+  --publish 7777:7777/tcp \
+  --publish 7777:7777/udp \
+  --publish 9999:9999/tcp \
+  --env SERVEREXTERNALMESSAGINGPORT=9999 \
+  wolveix/satisfactory-server:latest
 ```
 
 <details>
@@ -87,10 +98,11 @@ services:
     ports:
       - '7777:7777/tcp'
       - '7777:7777/udp'
-      - '8888:8888/tcp'
+      - "${SERVEREXTERNALMESSAGINGPORT:-8888}:${SERVEREXTERNALMESSAGINGPORT:-8888}/tcp"
     volumes:
       - './satisfactory-server:/config'
     environment:
+      - SERVEREXTERNALMESSAGINGPORT=8888
       - MAXPLAYERS=4
       - PGID=1000
       - PUID=1000
@@ -168,7 +180,10 @@ helm install satisfactory k8s-at-home/satisfactory -f values.yaml
 | `PGID`                  |  `1000`   | set the group ID of the user the server will run as       |
 | `PUID`                  |  `1000`   | set the user ID of the user the server will run as        |
 | `SERVERGAMEPORT`        |  `7777`   | set the game's server port                                |
-| `SERVERMESSAGINGPORT`   |  `8888`   | set the game's messaging port (internally and externally) |
+| `SERVERMESSAGINGPORT`   |  `8888`   | set the game's internal messaging port (listening inside the container) |
+| `SERVEREXTERNALMESSAGINGPORT` | `8888` | set the external messaging port (ExternalReliablePort passed to the server; container listens on this port; change docker/k8s manifests if you expose a different host port) |
+
+> Note: If you change `SERVEREXTERNALMESSAGINGPORT`, update your `docker-compose.yml` or Kubernetes `service.yaml`/`statefulset.yaml` to forward the chosen host port to the matching container port. |
 | `SERVERSTREAMING`       |  `true`   | toggle whether the game utilizes asset streaming          |
 | `SKIPUPDATE`            |  `false`  | avoid updating the game on container start/restart        |
 | `STEAMBETA`             |  `false`  | set experimental game version                             |
@@ -253,10 +268,11 @@ services:
     ports:
       - '7777:7777/tcp'
       - '7777:7777/udp'
-      - '8888:8888/tcp'
+      - "${SERVEREXTERNALMESSAGINGPORT:-8888}:${SERVEREXTERNALMESSAGINGPORT:-8888}/tcp"
     volumes:
       - './satisfactory-server:/config'
     environment:
+      - SERVEREXTERNALMESSAGINGPORT=8888
       - MAXPLAYERS=4
       - STEAMBETA=false
     restart: unless-stopped

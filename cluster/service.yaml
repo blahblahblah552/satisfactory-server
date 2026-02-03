@@ -25,5 +25,6 @@ spec:
       port: 8888
       protocol: TCP
       targetPort: 8888
+  # If you change SERVEREXTERNALMESSAGINGPORT in the container, also update this port and targetPort to match the new value.
   selector:
     app: satisfactory

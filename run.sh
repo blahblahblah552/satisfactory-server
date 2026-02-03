@@ -15,6 +15,15 @@ if ! [[ "$SERVERMESSAGINGPORT" =~ $NUMCHECK ]]; then
 fi
 printf "Setting messaging port to %s\\n" "$SERVERMESSAGINGPORT"
 
+if ! [[ "$SERVEREXTERNALMESSAGINGPORT" =~ $NUMCHECK ]]; then
+    if [[ -n "$SERVEREXTERNALMESSAGINGPORT" ]]; then
+        printf "Invalid external messaging port given: %s\\n" "$SERVEREXTERNALMESSAGINGPORT"
+    fi
+    # Default to 8888 (legacy default)
+    SERVEREXTERNALMESSAGINGPORT="8888"
+fi
+printf "Setting external messaging port to %s\\n" "$SERVEREXTERNALMESSAGINGPORT"
+
 # Engine.ini settings.
 if ! [[ "$AUTOSAVENUM" =~ $NUMCHECK ]]; then
     printf "Invalid autosave number given: %s\\n" "$AUTOSAVENUM"
@@ -157,7 +166,7 @@ fi
 cd /config/gamefiles || exit 1
 
 chmod +x FactoryServer.sh || true
-./FactoryServer.sh -Port="$SERVERGAMEPORT" -ReliablePort="$SERVERMESSAGINGPORT" -ExternalReliablePort="$SERVERMESSAGINGPORT" "${ini_args[@]}" "$@" &
+./FactoryServer.sh -Port="$SERVERGAMEPORT" -ReliablePort="$SERVERMESSAGINGPORT" -ExternalReliablePort="$SERVEREXTERNALMESSAGINGPORT" "${ini_args[@]}" "$@" &
 
 sleep 2
 satisfactory_pid=$(ps --ppid ${!} o pid=)

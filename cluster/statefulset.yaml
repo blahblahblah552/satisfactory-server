@@ -30,6 +30,8 @@ spec:
               value: "false"
             - name: STEAMBETA
               value: "false"
+            - name: SERVEREXTERNALMESSAGINGPORT
+              value: "8888"
           ports:
             - name: "api"
               containerPort: 7777
@@ -40,6 +42,7 @@ spec:
             - name: "messaging"
               containerPort: 8888
               protocol: TCP
+          # If you change SERVEREXTERNALMESSAGINGPORT in the container, also update this containerPort and the Service targetPort to match the new value.
           volumeMounts:
             - name: satisfactory-config
               mountPath: /config
